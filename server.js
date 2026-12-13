@@ -19,9 +19,9 @@ const cfg = {
   tokenAuth: (process.env.IK_TOKEN_AUTH || 'post').toLowerCase(), // 'post' ou 'basic'
   allowed: (process.env.ALLOWED_EMAILS || '')
     .split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
-  authorizeUrl: process.env.IK_AUTHORIZE_URL || 'https://login.creasystem.ch/authorize',
-  tokenUrl: process.env.IK_TOKEN_URL || 'https://login.creasystem.ch/token',
-  userinfoUrl: process.env.IK_USERINFO_URL || 'https://login.creasystem.ch/oauth2/userinfo',
+  authorizeUrl: process.env.IK_AUTHORIZE_URL || 'https://login.infomaniak.com/authorize',
+  tokenUrl: process.env.IK_TOKEN_URL || 'https://login.infomaniak.com/token',
+  userinfoUrl: process.env.IK_USERINFO_URL || 'https://login.infomaniak.com/oauth2/userinfo',
 };
 
 function required(name) {
