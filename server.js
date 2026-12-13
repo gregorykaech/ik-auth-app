@@ -39,6 +39,12 @@ const esc = v => String(v)
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
+// Renvoie l'URL si c'est une adresse https valide, sinon null (utilisé pour la photo de profil)
+function httpsUrl(v) {
+  try { const u = new URL(String(v)); return u.protocol === 'https:' ? u.href : null; }
+  catch { return null; }
+}
+
 // Champs jamais affichés, par précaution
 const SECRET_KEY = /(token|secret|password|passwd|code|nonce|session)/i;
 
@@ -49,8 +55,10 @@ function page(title, body) {
 <title>${esc(title)}</title>
 <style>
   body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:48px auto;padding:0 20px;color:#1d2433;background:#f6f7fb}
-  .card{background:#fff;border-radius:14px;padding:28px 32px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+  .card{position:relative;background:#fff;border-radius:14px;padding:28px 32px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
   h1{font-size:1.4rem;margin:0 0 18px}
+  img.avatar{position:absolute;top:20px;right:24px;width:64px;height:64px;border-radius:50%;object-fit:cover;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+  .has-avatar h1{padding-right:84px;min-height:64px;display:flex;align-items:center}
   table{width:100%;border-collapse:collapse;font-size:.95rem}
   th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #eceef3;vertical-align:top;word-break:break-word}
   th{width:34%;color:#5b6478;font-weight:600}
@@ -79,7 +87,7 @@ app.use((req, res, next) => {
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
     'Referrer-Policy': 'no-referrer',
-    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'",
+    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src https:; form-action 'self'; frame-ancestors 'none'",
     'Cache-Control': 'no-store',
   });
   next();
@@ -90,14 +98,19 @@ const requireAuth = (req, res, next) => (req.session.user ? next() : res.redirec
 // Page protégée : affiche les identifiants de connexion (sans aucun jeton)
 app.get('/', requireAuth, (req, res) => {
   const user = req.session.user;
+  const picture = httpsUrl(user.picture);
   const rows = Object.entries(user)
-    .filter(([k]) => !SECRET_KEY.test(k))
+    .filter(([k]) => !SECRET_KEY.test(k) && !(k === 'picture' && picture))
     .map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(typeof v === 'object' ? JSON.stringify(v) : v)}</td></tr>`)
     .join('');
+  const avatar = picture ? `<img class="avatar" src="${esc(picture)}" alt="Photo de profil">` : '';
   res.send(page('Mon compte', `
+    <div class="${picture ? 'has-avatar' : ''}">
+    ${avatar}
     <h1>Connecté avec Infomaniak</h1>
     <table>${rows}</table>
-    <a class="btn alt" href="/logout">Se déconnecter</a>`));
+    <a class="btn alt" href="/logout">Se déconnecter</a>
+    </div>`));
 });
 
 // Démarre la connexion

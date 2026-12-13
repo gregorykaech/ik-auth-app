@@ -1,8 +1,4 @@
 # Project exclude paths
 /node_modules/
-/node_modules/express/LICENSE
-/node_modules/express/Readme.md
-/node_modules/express-session/LICENSE
-/node_modules/express-session/node_modules/
-/node_modules/express-session/README.md
 /.env
+/.idea/
